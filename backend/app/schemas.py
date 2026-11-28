@@ -19,6 +19,10 @@ class ActionResult(BaseModel):
     ok: bool
     message: str
     entry: dict[str, Any] | None = None
+    # 签收/交接成功时回传本次确认的吨数，方便调用方直接入账。
+    weight: int | float | None = None
+    confirmed_weight: int | float | None = None
+    certificate: dict[str, Any] | None = None
 
 
 class EntryPayload(BaseModel):

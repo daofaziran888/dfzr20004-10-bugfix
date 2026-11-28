@@ -19,6 +19,7 @@ from app.services.toll_fee import TollFeeService
 from app.services.ais_track import AisTrackService
 from app.services.incident_log import IncidentLogService
 from app.services.discharge import DischargeService
+from app.services.settlement import SettlementService
 from app.services.season_ban import SeasonBanService
 
 SERVICES: dict[str, BaseModuleService] = {
@@ -39,6 +40,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "ais_track": AisTrackService(),
     "incident_log": IncidentLogService(),
     "discharge": DischargeService(),
+    "settlement": SettlementService(),
     "season_ban": SeasonBanService(),
 }
 

@@ -1,6 +1,13 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+  SettlementSummary,
+  VerificationResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -57,5 +64,45 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function loadManifestVerification(
+  manifestId: number,
+): Promise<VerificationResult> {
+  const response = await request(`/api/manifest/${manifestId}/verification`)
+  if (!response.ok) throw new Error('装卸核验读取失败')
+  return await response.json()
+}
+
+export async function loadManifestSettlement(
+  manifestId: number,
+): Promise<SettlementSummary> {
+  const response = await request(`/api/settlement/manifest/${manifestId}`)
+  if (!response.ok) throw new Error('结算核算读取失败')
+  return await response.json()
+}
+
+export async function applySettlement(
+  manifestId: number,
+  requestedWeight?: string,
+): Promise<ActionResult> {
+  const payload: Record<string, string> = {}
+  if (requestedWeight) payload['申请吨数'] = requestedWeight
+  const response = await request(`/api/settlement/manifest/${manifestId}/apply`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return await response.json()
+}
+
+export async function recordDischargeWeight(
+  dischargeId: number,
+  weight: string,
+): Promise<ActionResult> {
+  const response = await request(`/api/discharge/${dischargeId}/weight`, {
+    method: 'POST',
+    body: JSON.stringify({ weight }),
+  })
   return await response.json()
 }

@@ -200,6 +200,17 @@ export const MODULES: ModuleMeta[] = [
     actionTargets: {"发布禁令": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"},
     metrics: ["禁限航令总数", "待发布禁令", "已发布禁令"],
   },
+  {
+    key: "settlement",
+    name: "分批结算",
+    entity: "结算申请",
+    desc: "财务在分批结算中凭装卸核验凭证确认本次可核销吨数，按批次办理核销。",
+    fields: ["结算批次", "可核销吨数", "已核销吨数", "尚待核吨数", "凭证编号", "说明", "备注说明"],
+    statuses: ["办理中", "待核", "已办结", "已撤回"],
+    actions: ["确认核销", "撤回记录"],
+    actionTargets: {"确认核销": "已办结", "撤回记录": "已撤回"},
+    metrics: ["结算批次总数", "待核批次", "已撤回批次"],
+  },
 ]
 
 export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(

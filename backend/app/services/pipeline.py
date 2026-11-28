@@ -206,30 +206,11 @@ def route_safety_status(route_id: int) -> dict[str, Any]:
 # ── 运单卸货交接核验 ─────────────────────────────────────────────────
 
 def manifest_delivery_check(manifest_id: int) -> dict[str, Any]:
-    """运单装卸核验：运单→航次→卸货交接。"""
-    manifest = _find_one("cargo_manifest", manifest_id)
-    if not manifest:
-        return {"found": False, "manifest_id": manifest_id}
+    """运单装卸核验：运单→航次→卸货交接。
 
-    voyage_id = manifest.get("voyage_id")
-    voyage = _find_one("voyage", voyage_id) if voyage_id else None
-    discharges = _rows_by_field("discharge", "cargo_manifest_id", manifest_id)
-    load_plans = _rows_by_field("load_plan", "cargo_manifest_id", manifest_id)
+    实卸与余量一律按本票已提交交接回执计重：待称、缺重量的交接单不按 0 吨
+    计入，而是列进待核清单；每次核验都会签发或复用装卸核验凭证。
+    """
+    from app.services import verification
 
-    total_discharged = sum(
-        float(d.get("实卸重量", 0)) if isinstance(d.get("实卸重量"), (int, float)) else 0
-        for d in discharges
-    )
-    shipped = float(manifest.get("托运重量", 0)) if isinstance(manifest.get("托运重量"), (int, float)) else 0
-
-    return {
-        "found": True,
-        "manifest_id": manifest_id,
-        "goods": manifest.get("货物品名", "—"),
-        "shipped_weight": shipped,
-        "total_discharged": total_discharged,
-        "weight_match": abs(total_discharged - shipped) < 0.01 if shipped > 0 else True,
-        "voyage": {"id": voyage.get("id"), "no": voyage.get("航次编号")} if voyage else None,
-        "load_plans": load_plans,
-        "discharges": discharges,
-    }
+    return verification.verify_manifest(manifest_id)
